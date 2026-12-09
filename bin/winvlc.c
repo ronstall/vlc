@@ -241,5 +241,12 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
         free (argv[i]);
 
     (void)hInstance; (void)hPrevInstance; (void)lpCmdLine; (void)nCmdShow;
+
+    /* libvlc has shut everything down by now. End the process without
+     * running the plugin DLLs' static destructors: Qt's can wait forever on
+     * a winpthreads lock left held by a thread killed during ExitProcess,
+     * leaving a windowless vlc.exe behind after Quit. */
+    fflush(NULL);
+    TerminateProcess(GetCurrentProcess(), 0);
     return 0;
 }
